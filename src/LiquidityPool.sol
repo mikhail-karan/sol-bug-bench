@@ -126,7 +126,7 @@ contract LiquidityPool is Ownable {
         require(nonces[user] == nonce, "Invalid nonce");
 
         // Verify cryptographic signature to prevent unauthorized claims
-        bytes32 messageHash = keccak256(abi.encode(user, amount, nonce));
+        bytes32 messageHash = keccak256(abi.encode(user, amount, nonce, address(this), block.chainid));
         address signer = ECDSA.recover(messageHash, signature);
         require(signer == user, "Invalid signature");
 
@@ -139,7 +139,7 @@ contract LiquidityPool is Ownable {
         require(feeSuccess, "Fee transfer failed");
 
         // Transfer remaining amount to user
-        (bool success,) = msg.sender.call{value: userAmount}("");
+        (bool success,) = user.call{value: userAmount}("");
         if (success) {
             rewards[user] -= amount;
             nonces[user]++;
